@@ -235,38 +235,40 @@ export const BroadcastCRTMonitor: React.FC<BroadcastCRTMonitorProps> = ({
                   <div className="crt-pane-heading">
                     FILES ({frame.files.length})
                   </div>
-                  {frame.files.length === 0 ? (
-                    <div className="crt-empty-note">Merge / metadata commit (no file patches)</div>
-                  ) : (
-                    frame.files.map((f, idx) => {
-                      const touches = hotspotMap.get(f.path) ?? 1;
-                      const fileHasAnomaly = telemetry.track4Anomalies.some(
-                        (a) => a.filePath === f.path
-                      );
-                      return (
-                        <button
-                          key={`${f.path}-${idx}`}
-                          type="button"
-                          className={`crt-file-item ${idx === selectedFileIndex ? 'active' : ''} ${
-                            fileHasAnomaly ? 'flagged' : ''
-                          }`}
-                          onClick={() => setSelectedFileIndex(idx)}
-                        >
-                          <span className={`file-status-tag st-${f.status[0]}`}>
-                            {f.status[0].toUpperCase()}
-                          </span>
-                          <span className="file-path-text" title={f.path}>
-                            {f.path}
-                          </span>
-                          {touches >= 3 && (
-                            <span className="churn-chip" title={`Modified ${touches} times on this tape`}>
-                              {touches}x
+                  <div className="crt-file-scroll">
+                    {frame.files.length === 0 ? (
+                      <div className="crt-empty-note">Merge / metadata commit (no file patches)</div>
+                    ) : (
+                      frame.files.map((f, idx) => {
+                        const touches = hotspotMap.get(f.path) ?? 1;
+                        const fileHasAnomaly = telemetry.track4Anomalies.some(
+                          (a) => a.filePath === f.path
+                        );
+                        return (
+                          <button
+                            key={`${f.path}-${idx}`}
+                            type="button"
+                            className={`crt-file-item ${idx === selectedFileIndex ? 'active' : ''} ${
+                              fileHasAnomaly ? 'flagged' : ''
+                            }`}
+                            onClick={() => setSelectedFileIndex(idx)}
+                          >
+                            <span className={`file-status-tag st-${f.status[0]}`}>
+                              {f.status[0].toUpperCase()}
                             </span>
-                          )}
-                        </button>
-                      );
-                    })
-                  )}
+                            <span className="file-path-text" title={f.path}>
+                              {f.path}
+                            </span>
+                            {touches >= 3 && (
+                              <span className="churn-chip" title={`Modified ${touches} times on this tape`}>
+                                {touches}x
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
                 </aside>
 
                 <div className="crt-diff-pane">
