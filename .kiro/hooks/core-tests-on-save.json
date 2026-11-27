@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "GitVHS Core Engine Tests on Save",
+      "description": "Runs Vitest suite whenever @git-vhs/core TypeScript files are modified.",
+      "trigger": "PostFileSave",
+      "matcher": "packages/core/src/.*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test"
+      }
+    }
+  ]
+}

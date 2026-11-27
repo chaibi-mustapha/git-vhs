@@ -1,0 +1,22 @@
+{
+  "name": "git-vhs-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitVHS: 1986 4-Head Broadcast VHS Deck & Trinitron CRT Resurrected as a GitHub Commit Time-Machine, Secret/Bug Bisect Analyzer & Kiro MCP Recorder",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@git-vhs/core && npm run build --workspace=@git-vhs/mcp && npm run build --workspace=@git-vhs/web",
+    "dev": "npm run dev --workspace=@git-vhs/web",
+    "test": "npm run test --workspace=@git-vhs/core",
+    "inspect:sample": "node packages/mcp/dist/cli.js inspect stripe-checkout-leak"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

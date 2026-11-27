@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "GitVHS Cassette Autopsy Guard",
+      "description": "Automatically inspects saved .gitvhs.json repository cassettes and prints ghost-secret, file-churn, and commit remediation forensics.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.gitvhs\\.json$",
+      "action": {
+        "type": "command",
+        "command": "node packages/mcp/dist/cli.js inspect \"{{filePath}}\""
+      }
+    }
+  ]
+}

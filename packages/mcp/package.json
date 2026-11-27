@@ -1,0 +1,16 @@
+{
+  "name": "@git-vhs/mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "git-vhs": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@git-vhs/core": "*",
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.24.1"
+  }
+}

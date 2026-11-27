@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "git-vhs": {
+      "command": "node",
+      "args": ["packages/mcp/dist/server.js"],
+      "disabled": false,
+      "autoApprove": [
+        "list_preset_tapes",
+        "record_local_git_repo",
+        "inspect_gitvhs_tape",
+        "scrub_commit_range",
+        "generate_remediation_plan"
+      ]
+    }
+  }
+}
