@@ -248,7 +248,7 @@ export function App() {
         if (f) void handleImportCassetteFile(f);
       }}
     >
-      {/* RACK-MOUNTED BROADCAST HEADER + MOTORIZED GITHUB CASSETTE LOADER */}
+      {/* RACK-MOUNTED BROADCAST HEADER: BRAND + 3-BAY VHS CASSETTE RACK + GITHUB SLOT LOADER */}
       <header className="rack-header-unit">
         <div className="rack-ear left" aria-hidden="true">
           <span className="rack-bolt" />
@@ -261,17 +261,48 @@ export function App() {
               <span>VHS</span>
               <small>HI-FI</small>
             </div>
-            <div>
+            <div className="brand-stack">
               <h1 className="deck-brand-title">
                 GIT<span>VHS</span>
-                <span className="deck-serial-plate">MODEL NV-G1986 · 4-HEAD GIT TIME-MACHINE</span>
               </h1>
-              <p className="deck-subtitle">
-                1986 Broadcast VCR &amp; Trinitron Monitor Resurrected to Rewind GitHub Commit
-                History, Catch Ghost Secrets &amp; Bisect Regressions
-              </p>
+              <span className="deck-serial-plate">NV-G1986 · 4-HEAD</span>
             </div>
           </div>
+
+          {/* 3 Pre-Recorded VHS Cassettes Mounted Directly Inside the Top Rack */}
+          <nav className="vhs-rack-shelf" aria-label="Pre-Recorded Incident Cassettes">
+            {PRESET_GIT_TAPES.map((tape, idx) => {
+              const isLoaded = activeTape.header.tapeId === tape.header.tapeId;
+              const shortRepo = tape.header.cassetteTitle.split('/')[1] ?? tape.header.cassetteTitle;
+              return (
+                <button
+                  key={tape.header.tapeId}
+                  type="button"
+                  className={`vhs-physical-spine accent-${tape.header.accentStripe} ${
+                    isLoaded ? 'in-deck' : ''
+                  }`}
+                  onClick={() => loadCassetteIntoDeck(tape, true)}
+                  title={`${tape.header.cassetteTitle} — ${tape.header.subtitle}`}
+                >
+                  <div className="spine-color-bars" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <div className="spine-paper-sticker">
+                    <div className="spine-sticker-top">
+                      <span className="spine-vhs-box">VHS-0{idx + 1}</span>
+                      <span className={`spine-deck-led ${isLoaded ? 'lit' : ''}`}>
+                        {isLoaded ? '● IN DECK' : 'INSERT'}
+                      </span>
+                    </div>
+                    <div className="spine-repo-name">{shortRepo}</div>
+                    <div className="spine-repo-note">{tape.header.subtitle}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
 
           {/* Motorized Slot-In GitHub URL Loader */}
           <form
@@ -282,9 +313,8 @@ export function App() {
             }}
           >
             <div className="slot-flap-label">
-              <span>SLOT-IN GITHUB REPOSITORY CASSETTE LOADER</span>
+              <span>GITHUB SLOT</span>
               <div className="quick-repo-pills">
-                <span>Try live:</span>
                 {LIVE_GITHUB_SUGGESTIONS.map((slug) => (
                   <button
                     key={slug}
@@ -301,12 +331,12 @@ export function App() {
 
             <div className="slot-mouth-row">
               <div className="slot-mouth-input-wrap">
-                <Github size={15} className="slot-gh-icon" />
+                <Github size={13} className="slot-gh-icon" />
                 <input
                   type="text"
                   value={repoInput}
                   onChange={(e) => setRepoInput(e.target.value)}
-                  placeholder="owner/repo or https://github.com/owner/repo"
+                  placeholder="owner/repo or GitHub URL"
                   aria-label="GitHub repository URL or owner/repo"
                   className="slot-url-input"
                 />
@@ -317,7 +347,7 @@ export function App() {
                 className="metal-push-btn primary-load"
                 disabled={isLoadingRepo}
               >
-                {isLoadingRepo ? 'THREADING...' : 'INSERT REPO ⏎'}
+                {isLoadingRepo ? 'LOAD...' : 'INSERT ⏎'}
               </button>
 
               <button
@@ -326,7 +356,7 @@ export function App() {
                 onClick={() => setShowTokenDrawer((v) => !v)}
                 title="Optional GitHub Personal Access Token (for private repos or higher rate limits)"
               >
-                <KeyRound size={14} />
+                <KeyRound size={13} />
               </button>
 
               <input
@@ -347,16 +377,16 @@ export function App() {
                 onClick={() => fileInputRef.current?.click()}
                 title="Load a .gitvhs.json cassette from disk"
               >
-                <Upload size={13} /> .gitvhs
+                <Upload size={12} /> .vhs
               </button>
 
               <button
                 type="button"
-                className="metal-push-btn"
+                className="metal-push-btn icon-only"
                 onClick={handleExportCassette}
                 title="Export current repository tape as .gitvhs.json"
               >
-                <Download size={13} /> Save Tape
+                <Download size={13} />
               </button>
 
               <button
@@ -366,7 +396,7 @@ export function App() {
                 aria-label={soundEnabled ? 'Mute mechanical VCR audio' : 'Unmute mechanical VCR audio'}
                 title={soundEnabled ? 'Mechanical Audio: ON' : 'Mechanical Audio: MUTED'}
               >
-                {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
               </button>
             </div>
 
@@ -377,7 +407,7 @@ export function App() {
                   type="password"
                   value={githubToken}
                   onChange={(e) => setGithubToken(e.target.value)}
-                  placeholder="Optional GitHub token (ghp_...) — stays 100% in browser memory, raises API limit from 60 to 5,000 req/hr"
+                  placeholder="Optional GitHub token (ghp_...) — stays in browser memory (5,000 req/hr)"
                   className="token-input"
                 />
               </div>
@@ -397,39 +427,6 @@ export function App() {
           <span className="rack-bolt" />
         </div>
       </header>
-
-      {/* PHYSICAL 3D VHS SLIPCASE ARCHIVE SHELF */}
-      <section className="vhs-rack-shelf" aria-label="Pre-Recorded Incident Cassettes">
-        {PRESET_GIT_TAPES.map((tape, idx) => {
-          const isLoaded = activeTape.header.tapeId === tape.header.tapeId;
-          return (
-            <button
-              key={tape.header.tapeId}
-              type="button"
-              className={`vhs-physical-spine accent-${tape.header.accentStripe} ${
-                isLoaded ? 'in-deck' : ''
-              }`}
-              onClick={() => loadCassetteIntoDeck(tape, true)}
-            >
-              <div className="spine-color-bars" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="spine-paper-sticker">
-                <div className="spine-sticker-top">
-                  <span className="spine-vhs-box">VHS · {tape.header.tapeGrade}</span>
-                  <span className={`spine-deck-led ${isLoaded ? 'lit' : ''}`}>
-                    {isLoaded ? '● IN VCR DECK' : `TAPE 0${idx + 1} · INSERT`}
-                  </span>
-                </div>
-                <div className="spine-repo-name">{tape.header.cassetteTitle}</div>
-                <div className="spine-repo-note">{tape.header.subtitle}</div>
-              </div>
-            </button>
-          );
-        })}
-      </section>
 
       {/* MAIN HARDWARE WORKBENCH: LEFT = TRINITRON PVM CRT · RIGHT = NV-G1986 4-HEAD VCR DECK */}
       <main className="hardware-workbench-grid">
