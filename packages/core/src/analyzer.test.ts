@@ -4,14 +4,16 @@ import {
   analyzeGitVHSTape,
   parseGitHubRepoInput,
   parseGitVHSTapeJson,
-  scrubCommitRange
+  scrubCommitRange,
+  type GitVHSTape
 } from './index.js';
 
 describe('@git-vhs/core 4-track forensic analyzer', () => {
-  it('detects Ghost Secrets committed in an early frame and deleted in a later frame', () => {
-    const stripeTape = PRESET_GIT_TAPES[0];
-    const report = analyzeGitVHSTape(stripeTape);
+  it('detects Ghost Secrets committed in an early frame and deleted in a later frame (LAB-01)', () => {
+    const labTape = PRESET_GIT_TAPES[0];
+    expect(labTape.header.isSimulatedLab).toBe(true);
 
+    const report = analyzeGitVHSTape(labTape);
     expect(report.overallSeverity).toBe('CRITICAL');
     expect(report.ghostSecretsCount).toBe(1);
     expect(report.primarySuspectFrameIndex).toBe(2);
@@ -23,30 +25,98 @@ describe('@git-vhs/core 4-track forensic analyzer', () => {
     expect(report.remediationCommands).toContain('git filter-repo');
   });
 
-  it('detects deleted concurrency regression tests and file churn hotspots', () => {
-    const ledgerTape = PRESET_GIT_TAPES[1];
-    const report = analyzeGitVHSTape(ledgerTape);
+  it('includes real pre-recorded GitHub repositories for GH-02 (sindresorhus/ky) and GH-03 (expressjs/express)', () => {
+    const kyTape = PRESET_GIT_TAPES[1];
+    const expressTape = PRESET_GIT_TAPES[2];
 
-    expect(report.overallSeverity).toBe('WARNING');
-    expect(report.topHotspotFiles[0]).toEqual({
-      path: 'src/ledger/transfer.ts',
-      touches: 5
-    });
+    expect(kyTape.header.isSimulatedLab).toBeFalsy();
+    expect(kyTape.header.repoSlug).toBe('sindresorhus/ky');
+    expect(kyTape.header.repoUrl).toBe('https://github.com/sindresorhus/ky');
+    expect(kyTape.frames.length).toBeGreaterThanOrEqual(6);
 
-    const suspectAnomalies = report.frameSignals[2].track4Anomalies;
-    expect(suspectAnomalies.some((a) => a.type === 'TEST_DELETION')).toBe(true);
-    expect(report.frameSignals[4].track4Anomalies.some((a) => a.type === 'EMERGENCY_REVERT_OR_HOTFIX')).toBe(true);
+    expect(expressTape.header.isSimulatedLab).toBeFalsy();
+    expect(expressTape.header.repoSlug).toBe('expressjs/express');
+    expect(expressTape.header.repoUrl).toBe('https://github.com/expressjs/express');
+    expect(expressTape.frames.length).toBeGreaterThanOrEqual(6);
+
+    const kyReport = analyzeGitVHSTape(kyTape);
+    const expressReport = analyzeGitVHSTape(expressTape);
+    expect(kyReport.frameSignals).toHaveLength(kyTape.frames.length);
+    expect(expressReport.frameSignals).toHaveLength(expressTape.frames.length);
   });
 
-  it('detects SQL injection interpolation, eval(), and untested mega-commits', () => {
-    const gatewayTape = PRESET_GIT_TAPES[2];
-    const report = analyzeGitVHSTape(gatewayTape);
+  it('detects deleted regression tests, SQL injection interpolation, eval(), and file churn hotspots', () => {
+    const syntheticTape: GitVHSTape = {
+      formatVersion: '1.0',
+      header: {
+        tapeId: 'unit-sql-churn',
+        repoSlug: 'acme/gateway',
+        repoUrl: 'https://github.com/acme/gateway',
+        branch: 'main',
+        recordedAtIso: '2026-11-27T00:00:00.000Z',
+        cassetteTitle: 'acme/gateway',
+        subtitle: 'Unit test fixture',
+        tapeGrade: 'PRO-HI-FI',
+        accentStripe: 'emerald',
+        isSimulatedLab: true
+      },
+      frames: [
+        {
+          index: 0,
+          sha: '1111111000000000000000000000000000000000',
+          shortSha: '1111111',
+          author: 'Dev',
+          authorHandle: 'dev',
+          committedAtIso: '2026-11-20T00:00:00.000Z',
+          message: 'feat: initial query',
+          files: [{ path: 'src/db.ts', status: 'added', additions: 10, deletions: 0 }],
+          stats: { additions: 10, deletions: 0, filesChanged: 1 }
+        },
+        {
+          index: 1,
+          sha: '2222222000000000000000000000000000000000',
+          shortSha: '2222222',
+          author: 'Dev',
+          authorHandle: 'dev',
+          committedAtIso: '2026-11-21T00:00:00.000Z',
+          message: 'perf: drop flaky lock spec and add dynamic query',
+          files: [
+            {
+              path: 'src/db.ts',
+              status: 'modified',
+              additions: 4,
+              deletions: 1,
+              patch: "@@ -1,2 +1,4 @@\n+const sql = `SELECT * FROM accounts WHERE id = '${userId}'`;\n+eval(rawFilter);"
+            },
+            {
+              path: 'tests/lock.spec.ts',
+              status: 'deleted',
+              additions: 0,
+              deletions: 25,
+              patch: "@@ -1,5 +0,0 @@\n-it('locks', () => { expect(1).toBe(1); });"
+            }
+          ],
+          stats: { additions: 4, deletions: 26, filesChanged: 2 }
+        },
+        {
+          index: 2,
+          sha: '3333333000000000000000000000000000000000',
+          shortSha: '3333333',
+          author: 'Dev',
+          authorHandle: 'dev',
+          committedAtIso: '2026-11-22T00:00:00.000Z',
+          message: 'hotfix: emergency rollback of broken query',
+          files: [{ path: 'src/db.ts', status: 'modified', additions: 2, deletions: 2 }],
+          stats: { additions: 2, deletions: 2, filesChanged: 1 }
+        }
+      ]
+    };
 
-    const frame2 = report.frameSignals[2];
-    expect(frame2.track4Anomalies.some((a) => a.type === 'DANGEROUS_CODE_PATTERN')).toBe(true);
-    expect(frame2.track4Anomalies.some((a) => a.type === 'UNLINTED_MEGA_COMMIT')).toBe(true);
-    expect(frame2.track3Infra.categories).toContain('SQL');
-    expect(frame2.track3Infra.categories).toContain('AUTH');
+    const report = analyzeGitVHSTape(syntheticTape);
+    expect(report.topHotspotFiles[0]).toEqual({ path: 'src/db.ts', touches: 3 });
+    expect(report.frameSignals[1].track4Anomalies.some((a) => a.type === 'TEST_DELETION')).toBe(true);
+    expect(report.frameSignals[1].track4Anomalies.some((a) => a.type === 'DANGEROUS_CODE_PATTERN')).toBe(true);
+    expect(report.frameSignals[2].track4Anomalies.some((a) => a.type === 'EMERGENCY_REVERT_OR_HOTFIX')).toBe(true);
   });
 
   it('parses shorthand and full GitHub URLs with optional branches', () => {

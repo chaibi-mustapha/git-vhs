@@ -898,6 +898,19 @@ body {
   text-decoration: underline;
 }
 
+.crt-lab-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
 /* Flashing Track-4 Alert inside CRT */
 .crt-anomaly-alert {
   flex-shrink: 0;

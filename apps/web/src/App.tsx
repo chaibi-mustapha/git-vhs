@@ -41,9 +41,9 @@ import {
 type DeckDrawerTab = 'autopsy' | 'remediation' | 'audit-md' | 'kiro-mcp';
 
 const LIVE_GITHUB_SUGGESTIONS = [
-  'expressjs/express',
   'vitejs/vite',
-  'sindresorhus/ky'
+  'honojs/hono',
+  'colinhacks/zod'
 ];
 
 export function App() {
@@ -54,7 +54,7 @@ export function App() {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   // Live GitHub Slot-In Cassette Loader state
-  const [repoInput, setRepoInput] = useState<string>('expressjs/express');
+  const [repoInput, setRepoInput] = useState<string>('vitejs/vite');
   const [githubToken, setGithubToken] = useState<string>('');
   const [showTokenDrawer, setShowTokenDrawer] = useState<boolean>(false);
   const [isLoadingRepo, setIsLoadingRepo] = useState<boolean>(false);
@@ -270,10 +270,13 @@ export function App() {
           </div>
 
           {/* 3 Pre-Recorded VHS Cassettes Mounted Directly Inside the Top Rack */}
-          <nav className="vhs-rack-shelf" aria-label="Pre-Recorded Incident Cassettes">
+          <nav className="vhs-rack-shelf" aria-label="Pre-Recorded Cassettes">
             {PRESET_GIT_TAPES.map((tape, idx) => {
               const isLoaded = activeTape.header.tapeId === tape.header.tapeId;
-              const shortRepo = tape.header.cassetteTitle.split('/')[1] ?? tape.header.cassetteTitle;
+              const isLab = Boolean(tape.header.isSimulatedLab);
+              const displayTitle = isLab
+                ? tape.header.cassetteTitle.split('/')[1] ?? tape.header.cassetteTitle
+                : tape.header.repoSlug;
               return (
                 <button
                   key={tape.header.tapeId}
@@ -291,12 +294,14 @@ export function App() {
                   </div>
                   <div className="spine-paper-sticker">
                     <div className="spine-sticker-top">
-                      <span className="spine-vhs-box">VHS-0{idx + 1}</span>
+                      <span className="spine-vhs-box">
+                        {isLab ? `LAB-0${idx + 1}` : `GH-0${idx + 1}`}
+                      </span>
                       <span className={`spine-deck-led ${isLoaded ? 'lit' : ''}`}>
-                        {isLoaded ? '● IN DECK' : 'INSERT'}
+                        {isLoaded ? '● IN DECK' : isLab ? 'DEMO LAB' : 'REAL REPO'}
                       </span>
                     </div>
-                    <div className="spine-repo-name">{shortRepo}</div>
+                    <div className="spine-repo-name">{displayTitle}</div>
                     <div className="spine-repo-note">{tape.header.subtitle}</div>
                   </div>
                 </button>
@@ -435,6 +440,7 @@ export function App() {
           repoSlug={activeTape.header.repoSlug}
           repoUrl={activeTape.header.repoUrl}
           branch={activeTape.header.branch}
+          isSimulatedLab={Boolean(activeTape.header.isSimulatedLab)}
           frame={currentFrame}
           telemetry={currentTelemetry}
           totalFrames={activeTape.frames.length}

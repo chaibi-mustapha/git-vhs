@@ -38,6 +38,7 @@ export interface GitVHSTapeHeader {
   subtitle: string;
   tapeGrade: TapeGrade;
   accentStripe: CassetteAccent;
+  isSimulatedLab?: boolean;
 }
 
 export interface GitVHSTape {

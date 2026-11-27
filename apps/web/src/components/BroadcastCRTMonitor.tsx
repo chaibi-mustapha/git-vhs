@@ -8,6 +8,7 @@ interface BroadcastCRTMonitorProps {
   repoSlug: string;
   repoUrl: string;
   branch: string;
+  isSimulatedLab?: boolean;
   frame: CommitFrame;
   telemetry: FrameTrackTelemetry;
   totalFrames: number;
@@ -21,6 +22,7 @@ export const BroadcastCRTMonitor: React.FC<BroadcastCRTMonitorProps> = ({
   repoSlug,
   repoUrl,
   branch,
+  isSimulatedLab,
   frame,
   telemetry,
   totalFrames,
@@ -201,14 +203,23 @@ export const BroadcastCRTMonitor: React.FC<BroadcastCRTMonitorProps> = ({
                   <span>{formattedDate}</span>
                   <span className="diff-add">+{frame.stats.additions}</span>
                   <span className="diff-del">-{frame.stats.deletions}</span>
-                  <a
-                    href={`${repoUrl}/commit/${frame.sha}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="crt-gh-link"
-                  >
-                    GitHub ↗
-                  </a>
+                  {isSimulatedLab ? (
+                    <span
+                      className="crt-lab-badge"
+                      title="Simulated security incident lab cassette (runs 100% offline)"
+                    >
+                      SIMULATED LAB
+                    </span>
+                  ) : (
+                    <a
+                      href={`${repoUrl}/commit/${frame.sha}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="crt-gh-link"
+                    >
+                      GitHub ↗
+                    </a>
+                  )}
                 </div>
               </div>
 
