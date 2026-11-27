@@ -716,10 +716,12 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-family: var(--font-osd);
-  font-size: 1.25rem;
-  letter-spacing: 0.05em;
+  font-size: 1.12rem;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
   color: var(--osd-green);
   text-shadow:
     0 0 8px rgba(74, 222, 128, 0.75),
@@ -728,9 +730,16 @@ body {
   pointer-events: none;
 }
 
+.osd-left,
+.osd-right {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .osd-center {
   color: #bef264;
-  font-size: 1.1rem;
+  font-size: 1.04rem;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -449,9 +449,7 @@ export function App() {
 
         {/* RIGHT: 1986 Panasonic / JVC Pro Style 4-Head VCR Deck */}
         <section className="vcr-pro-chassis" aria-label="NV-G1986 4-Head VCR Deck">
-          {/* Walnut studio side-cheeks */}
           <div className="wood-side-cheek left" aria-hidden="true" />
-          <div className="wood-side-cheek right" aria-hidden="true" />
 
           <div className="vcr-brushed-faceplate">
             {/* Top Deck Faceplate Silk-Screened Markings */}
@@ -854,6 +852,8 @@ node packages/mcp/dist/cli.js record . --limit 20 --out repo.gitvhs.json
               )}
             </div>
           </div>
+
+          <div className="wood-side-cheek right" aria-hidden="true" />
         </section>
       </main>
     </div>
