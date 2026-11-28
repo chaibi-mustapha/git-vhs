@@ -4,6 +4,8 @@
 
 I built **GitVHS** solo for **Kiroween 2026** (*Resurrection* category + *Best Kiro Crew App* bonus).
 
+**Live Demo:** https://git-vhs.onrender.com/
+
 ## Why I Built It
 Git is literally a time machine, yet investigating when a bug, security regression, or leaked secret entered a repository still means squinting at flat `git log` walls. Worse, when someone commits an API key in commit `#04` and deletes it in commit `#05`, the current `HEAD` looks clean while the secret stays readable forever in the commit history.
 
