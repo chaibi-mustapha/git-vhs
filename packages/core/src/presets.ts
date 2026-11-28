@@ -12,7 +12,7 @@ const RAW_PRESETS: GitVHSTape[] = [
       "branch": "main",
       "recordedAtIso": "2026-11-26T21:15:00.000Z",
       "cassetteTitle": "incident-lab/stripe-ghost-secret",
-      "subtitle": "Offline Lab · Ghost Live Key Deleted in Commit #04",
+      "subtitle": "Offline Lab · Ghost Secret (#03→#04)",
       "tapeGrade": "T-120 PRO",
       "accentStripe": "crimson",
       "isSimulatedLab": true

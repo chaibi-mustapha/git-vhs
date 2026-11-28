@@ -479,7 +479,9 @@ function buildMarkdownAuditReport(
 ): string {
   const hotspotBullets =
     hotspots.length > 0
-      ? hotspots.map((h) => `- \`${h.path}\` (${h.touches} commits in window)`).join('\n')
+      ? hotspots
+          .map((h) => `- \`${h.path}\` (${h.touches} ${h.touches === 1 ? 'commit' : 'commits'} in window)`)
+          .join('\n')
       : '- None';
 
   return [

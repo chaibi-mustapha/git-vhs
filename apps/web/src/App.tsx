@@ -200,6 +200,25 @@ export function App() {
   const handleJumpToSuspect = () => {
     setTransport('PAUSED');
     if (soundEnabled) playPianoKeyClick();
+    const suspectFrames = report.frameSignals
+      .filter((sig) => sig.track4Anomalies.length > 0)
+      .map((sig) => sig.frameIndex);
+
+    if (suspectFrames.length > 0) {
+      const currentPos = suspectFrames.indexOf(clampedIndex);
+      if (currentPos >= 0) {
+        setFrameIndex(suspectFrames[(currentPos + 1) % suspectFrames.length]);
+      } else if (
+        report.primarySuspectFrameIndex !== null &&
+        suspectFrames.includes(report.primarySuspectFrameIndex)
+      ) {
+        setFrameIndex(report.primarySuspectFrameIndex);
+      } else {
+        setFrameIndex(suspectFrames[0]);
+      }
+      return;
+    }
+
     if (report.primarySuspectFrameIndex !== null) {
       setFrameIndex(report.primarySuspectFrameIndex);
     }
@@ -773,7 +792,7 @@ export function App() {
                       {report.topHotspotFiles.slice(0, 3).map((h) => (
                         <div key={h.path} className="mini-stat-item">
                           <code>{h.path}</code>
-                          <span>{h.touches} commits</span>
+                          <span>{h.touches} {h.touches === 1 ? 'commit' : 'commits'}</span>
                         </div>
                       ))}
                     </div>
